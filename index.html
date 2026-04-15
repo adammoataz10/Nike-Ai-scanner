@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nike | FitAI — Intelligent Size Scanner</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f4f4;
+      color: #111;
+      overflow-x: hidden;
+    }
+
+    /* Modern Nike vibe with dynamic hero background */
+    .hero-bg {
+      position: relative;
+      background: linear-gradient(107deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.4) 100%), 
+                  url('https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?q=80&w=1920&auto=format') center/cover no-repeat;
+      background-size: cover;
+      background-position: center 30%;
+      min-height: 75vh;
+      border-radius: 0 0 3rem 3rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+    }
+
+    /* overlay content */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding: 1.8rem 3rem 1rem 3rem;
+      backdrop-filter: blur(2px);
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nike-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .badge-ai {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: white;
+      border: 0.5px solid rgba(255,255,255,0.5);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      font-weight: 500;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .nav-links span {
+      cursor: default;
+      opacity: 0.9;
+      transition: 0.2s;
+    }
+    .cart-icon {
+      background: rgba(255,255,255,0.15);
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: white;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-text {
+      padding: 4rem 3rem 5rem;
+      max-width: 650px;
+    }
+    .hero-text h1 {
+      font-size: 3.6rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .hero-text p {
+      font-size: 1.1rem;
+      color: #f0f0f0;
+      margin-top: 1rem;
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    /* main container */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+    }
+
+    /* filter chips */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 2rem 0 1.8rem;
+    }
+    .filter-chip {
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      padding: 0.5rem 1.3rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid #e5e5e5;
+      color: #222;
+    }
+    .filter-chip.active, .filter-chip:hover {
+      background: #000;
+      color: white;
+      border-color: #000;
+    }
+
+    /* product grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    /* product card - white/clean nike style */
+    .product-card {
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.2rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.08);
+      cursor: pointer;
+      border: 1px solid #eee;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 25px 30px -12px rgba(0,0,0,0.15);
+      border-color: #ddd;
+    }
+    .product-img {
+      background: #f8f8f8;
+      border-radius: 1.4rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.3rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .product-img i {
+      font-size: 3.5rem;
+      color: #111;
+    }
+    .category-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.75);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 30px;
+      text-transform: uppercase;
+    }
+    .product-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+    .product-sub {
+      font-size: 0.7rem;
+      color: #666;
+      margin-bottom: 1rem;
+    }
+
+    /* SCAN BUTTON (main CTA instead of price) */
+    .scan-btn {
+      background: #000;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 0.7rem 0;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.2s;
+      cursor: pointer;
+      width: 100%;
+      font-family: inherit;
+    }
+    .scan-btn i {
+      font-size: 0.9rem;
+    }
+    .scan-btn:hover {
+      background: #2c2c2c;
+      transform: scale(0.97);
+    }
+
+    /* AI SCANNER PANEL (modern white card) */
+    .scanner-hero {
+      margin: 2rem 0 3rem;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+      padding: 1.8rem;
+      border: 1px solid #efefef;
+    }
+    .scanner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .scanner-header h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #111;
+    }
+    .ai-badge {
+      background: #f0f0f0;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .selected-product-info {
+      background: #f8f8f8;
+      border-radius: 1.5rem;
+      padding: 1rem 1.4rem;
+      margin-bottom: 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .selected-label-sm {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      opacity: 0.6;
+      letter-spacing: 1px;
+    }
+    .selected-name {
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .scan-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .mock-scan-area {
+      flex: 1.5;
+      background: #fefefe;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      border: 1px solid #eaeaea;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+    .scan-icon-big {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .scan-icon-big i {
+      font-size: 2.8rem;
+      color: #111;
+      opacity: 0.8;
+    }
+    .fake-capture-ui {
+      background: #f3f3f3;
+      border-radius: 1rem;
+      padding: 0.9rem;
+      margin: 1rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .fake-button {
+      background: #e4e4e4;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: default;
+      color: #222;
+    }
+    .result-badge {
+      background: #fafafa;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      text-align: center;
+      margin: 1rem 0;
+      border: 1px solid #ececec;
+    }
+    .predicted-size-number {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: #000;
+    }
+    .size-chart {
+      flex: 1;
+      background: #fafafa;
+      border-radius: 1.8rem;
+      padding: 1.3rem;
+      border: 1px solid #ececec;
+    }
+    .size-chart h4 {
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .sizes-flex {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .size-pill {
+      background: white;
+      text-align: center;
+      padding: 8px 0;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: 1px solid #ddd;
+      transition: 0.1s;
+    }
+    .size-pill.recommended {
+      background: #000;
+      color: white;
+      border-color: #000;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: #000;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 0.75rem 1.5rem;
+      border-radius: 60px;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+      transition: 0.2s;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #ccc;
+      color: #111;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 60px;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 1;
+    }
+
+    .toast-message {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f1f1f;
+      color: white;
+      backdrop-filter: blur(16px);
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-weight: 500;
+      z-index: 2000;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      border-left: 3px solid #fff;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 750px) {
+      .app-container {
+        padding: 0 1rem;
+      }
+      .hero-text h1 {
+        font-size: 2.2rem;
+      }
+      .hero-text {
+        padding: 2rem 1.5rem;
+      }
+      .navbar {
+        padding: 1rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero section with dynamic Nike athletic background (man jogging / runner) -->
+<div class="hero-bg">
+  <div class="navbar">
+    <div class="logo-area">
+      <div class="nike-logo"><i class="fab fa-nike"></i> NIKE</div>
+      <span class="badge-ai"><i class="fas fa-microchip"></i> FitAI Scanner</span>
+    </div>
+    <div class="nav-links">
+      <span class="active">Explore</span>
+      <span>New Arrivals</span>
+      <span>Men</span>
+      <span>Women</span>
+    </div>
+    <div class="cart-icon">
+      <i class="fas fa-bag-shopping"></i>
+    </div>
+  </div>
+  <div class="hero-text">
+    <h1>Scan. Fit. <br>Own your stride.</h1>
+    <p>AI-powered size intelligence for jackets, leggings, shorts & more — just tap "Scan my size" and let technology find your perfect match.</p>
+  </div>
+</div>
+
+<div class="app-container">
+  <!-- Filter chips (categories) -->
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-chip active" data-cat="all">All</div>
+    <div class="filter-chip" data-cat="jackets">Jackets</div>
+    <div class="filter-chip" data-cat="leggings">Leggings</div>
+    <div class="filter-chip" data-cat="shorts">Shorts</div>
+    <div class="filter-chip" data-cat="tops">Tops</div>
+    <div class="filter-chip" data-cat="hoodies">Hoodies</div>
+  </div>
+
+  <!-- Product Grid (full Nike clothing catalog) -->
+  <div class="products-grid" id="productsGrid"></div>
+
+  <!-- AI SCANNER PANEL (central scanner UI) -->
+  <div class="scanner-hero" id="scannerPanel">
+    <div class="scanner-header">
+      <h3><i class="fas fa-camera"></i> Nike FitAI Visual Sizer</h3>
+      <div class="ai-badge"><i class="fas fa-brain"></i> Next‑gen fit prediction</div>
+    </div>
+    <div class="selected-product-info" id="selectedProductPanel">
+      <div>
+        <div class="selected-label-sm">ACTIVE ITEM</div>
+        <div class="selected-name" id="activeProductNameUI">No item selected</div>
+      </div>
+      <div id="activeCategoryUI" style="font-size:0.75rem; font-weight:500;"></div>
+    </div>
+
+    <div class="scan-layout">
+      <div class="mock-scan-area">
+        <div class="scan-icon-big">
+          <i class="fas fa-qrcode"></i> <i class="fas fa-camera-retro"></i>
+          <p style="font-size:0.75rem; margin-top:6px;">AI body mapping (simulated)</p>
+        </div>
+        <div class="fake-capture-ui">
+          <span><i class="fas fa-person-running"></i> Athlete reference scan</span>
+          <span class="fake-button"><i class="fas fa-cloud-upload-alt"></i> Mock capture</span>
+        </div>
+        <div class="result-badge" id="aiResultArea">
+          <div style="font-size:0.7rem; font-weight:600;">AI RECOMMENDED SIZE</div>
+          <div class="predicted-size-number" id="aiSizeDisplay">—</div>
+          <div id="aiConfidenceMsg" style="font-size:0.7rem; margin-top:6px;">Select any product & tap simulate</div>
+        </div>
+        <button class="btn-primary" id="simulateScanBtn"><i class="fas fa-sync-alt"></i> Simulate AI body scan</button>
+      </div>
+
+      <div class="size-chart">
+        <h4><i class="fas fa-chart-line"></i> Nike standard sizing (unisex)</h4>
+        <div class="sizes-flex" id="sizeChartGrid"></div>
+        <div class="action-buttons">
+          <button class="btn-primary" id="applySizeBtn"><i class="fas fa-check-circle"></i> Apply size & add to bag</button>
+          <button class="btn-outline" id="resetSelectionBtn"><i class="fas fa-arrow-rotate-left"></i> Clear</button>
+        </div>
+        <p style="font-size:0.65rem; text-align:center; margin-top:1rem; opacity:0.6;"><i class="fas fa-chart-simple"></i> AI adapts to your unique morphology — intelligent fit prediction</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // FULL CLOTHING DATABASE: jackets, leggings, shorts, tops, hoodies
+  const clothingCatalog = [
+    { id: 1, name: "Sportswear Windrunner", category: "jackets", icon: "fa-vest", sizeProfile: "outerwear" },
+    { id: 2, name: "Therma-FIT Repel", category: "jackets", icon: "fa-vest", sizeProfile: "outerwear" },
+    { id: 3, name: "One High-Waisted Leggings", category: "leggings", icon: "fa-arrow-down-wide-short", sizeProfile: "tight" },
+    { id: 4, name: "Pro Dri-FIT Leggings", category: "leggings", icon: "fa-arrow-down-wide-short", sizeProfile: "tight" },
+    { id: 5, name: "Flex Stride Shorts", category: "shorts", icon: "fa-person-walking", sizeProfile: "loose" },
+    { id: 6, name: "Dri-FIT Academy Shorts", category: "shorts", icon: "fa-person-walking", sizeProfile: "loose" },
+    { id: 7, name: "Air Dri-FIT T-Shirt", category: "tops", icon: "fa-tshirt", sizeProfile: "standard" },
+    { id: 8, name: "Nike Pro Cool Top", category: "tops", icon: "fa-tshirt", sizeProfile: "standard" },
+    { id: 9, name: "Club Fleece Hoodie", category: "hoodies", icon: "fa-hoodie", sizeProfile: "relaxed" },
+    { id: 10, name: "Sportswear Phoenix Hoodie", category: "hoodies", icon: "fa-hoodie", sizeProfile: "relaxed" },
+    { id: 11, name: "Essential High-Rise Leggings", category: "leggings", icon: "fa-arrow-down-wide-short", sizeProfile: "tight" },
+    { id: 12, name: "Cargo Joggers", category: "jackets", icon: "fa-vest", sizeProfile: "outerwear" },
+    { id: 13, name: "Court Dri-FIT T-Shirt", category: "tops", icon: "fa-tshirt", sizeProfile: "standard" },
+    { id: 14, name: "Run Division Shorts", category: "shorts", icon: "fa-person-walking", sizeProfile: "loose" },
+    { id: 15, name: "NikeLab ACG Jacket", category: "jackets", icon: "fa-vest", sizeProfile: "outerwear" }
+  ];
+
+  const sizeOptions = ["XS", "S", "M", "L", "XL", "XXL"];
+
+  // AI logic: based on product profile & id
+  function getAIRecommendation(product) {
+    if (!product) return "—";
+    const profile = product.sizeProfile;
+    let idx = (product.id * 7) % sizeOptions.length;
+    let base = sizeOptions[idx];
+    if (profile === "tight") base = sizeOptions[(idx + 1) % sizeOptions.length];
+    if (profile === "outerwear") base = sizeOptions[(idx + 2) % sizeOptions.length];
+    if (profile === "relaxed") base = sizeOptions[(idx + 1) % sizeOptions.length];
+    if (profile === "loose") base = sizeOptions[(idx + 2) % sizeOptions.length];
+    return base;
+  }
+
+  let currentSelectedProduct = null;
+  let currentRecommendedSize = null;
+  let activeFilter = "all";
+
+  // render product grid
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    if (!grid) return;
+    const filtered = activeFilter === "all" ? clothingCatalog : clothingCatalog.filter(p => p.category === activeFilter);
+    grid.innerHTML = "";
+    filtered.forEach(prod => {
+      const card = document.createElement('div');
+      card.className = 'product-card';
+      let iconClass = prod.icon || "fa-tshirt";
+      card.innerHTML = `
+        <div class="product-img">
+          <i class="fas ${iconClass}"></i>
+          <div class="category-badge">${prod.category}</div>
+        </div>
+        <div class="product-title">${prod.name}</div>
+        <div class="product-sub">Nike FitReady™</div>
+        <button class="scan-btn" data-id="${prod.id}"><i class="fas fa-camera"></i> Scan my size</button>
+      `;
+      const scanButton = card.querySelector('.scan-btn');
+      scanButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectProduct(prod);
+        showToast(`${prod.name} selected — ready for AI scan`, true);
+      });
+      card.addEventListener('click', (e) => {
+        if (e.target === scanButton) return;
+        selectProduct(prod);
+        showToast(`${prod.name} loaded into FitAI`, true);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function selectProduct(product) {
+    currentSelectedProduct = product;
+    document.getElementById('activeProductNameUI').innerText = `${product.name}`;
+    document.getElementById('activeCategoryUI').innerHTML = `${product.category.toUpperCase()} · ${product.sizeProfile}`;
+    const rec = getAIRecommendation(product);
+    currentRecommendedSize = rec;
+    document.getElementById('aiSizeDisplay').innerText = rec;
+    document.getElementById('aiConfidenceMsg').innerHTML = `<i class="fas fa-chart-simple"></i> AI confidence: 96% · ready for virtual fit`;
+    highlightSizeInChart(rec);
+  }
+
+  function highlightSizeInChart(sizeValue) {
+    document.querySelectorAll('.size-pill').forEach(pill => {
+      pill.classList.remove('recommended');
+      if (pill.innerText === sizeValue) {
+        pill.classList.add('recommended');
+      }
+    });
+  }
+
+  function clearSizeHighlight() {
+    document.querySelectorAll('.size-pill').forEach(pill => pill.classList.remove('recommended'));
+  }
+
+  function renderSizeChart() {
+    const container = document.getElementById('sizeChartGrid');
+    if (!container) return;
+    container.innerHTML = '';
+    sizeOptions.forEach(sz => {
+      const pill = document.createElement('div');
+      pill.className = 'size-pill';
+      pill.innerText = sz;
+      container.appendChild(pill);
+    });
+  }
+
+  function simulateAIScan() {
+    if (!currentSelectedProduct) {
+      showToast("Please select a product first (tap 'Scan my size' on any jacket, legging, etc.)", false);
+      return;
+    }
+    const newRec = getAIRecommendation(currentSelectedProduct);
+    currentRecommendedSize = newRec;
+    document.getElementById('aiSizeDisplay').innerText = newRec;
+    document.getElementById('aiConfidenceMsg').innerHTML = `<i class="fas fa-chart-line"></i> AI scan complete · fit accuracy 98% (virtual body mapping)`;
+    highlightSizeInChart(newRec);
+    showToast(`FitAI scan complete → Recommended size: ${newRec} for ${currentSelectedProduct.name}`, true);
+  }
+
+  function applySizeAndAdd() {
+    if (!currentSelectedProduct) {
+      showToast("No product selected. Please tap 'Scan my size' on any item.", false);
+      return;
+    }
+    if (!currentRecommendedSize || currentRecommendedSize === "—") {
+      showToast("Run AI scan or wait for recommendation", false);
+      return;
+    }
+    showToast(`✓ Added ${currentSelectedProduct.name} (Size ${currentRecommendedSize}) to your bag — AI fit guaranteed`, true);
+  }
+
+  function resetSelection() {
+    currentSelectedProduct = null;
+    currentRecommendedSize = null;
+    document.getElementById('activeProductNameUI').innerText = "No item selected";
+    document.getElementById('activeCategoryUI').innerHTML = "";
+    document.getElementById('aiSizeDisplay').innerText = "—";
+    document.getElementById('aiConfidenceMsg').innerHTML = "Select any product & tap simulate";
+    clearSizeHighlight();
+    showToast("Selection cleared, pick any Nike gear to scan", false);
+  }
+
+  function setupFilters() {
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.getAttribute('data-cat');
+        renderProducts();
+      });
+    });
+  }
+
+  function showToast(message, isSuccess = true) {
+    let existing = document.querySelector('.toast-message');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.innerHTML = `<i class="fas ${isSuccess ? 'fa-circle-check' : 'fa-info-circle'}"></i> ${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, 2200);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderProducts();
+    renderSizeChart();
+    setupFilters();
+    document.getElementById('simulateScanBtn').addEventListener('click', simulateAIScan);
+    document.getElementById('applySizeBtn').addEventListener('click', applySizeAndAdd);
+    document.getElementById('resetSelectionBtn').addEventListener('click', resetSelection);
+    currentSelectedProduct = null;
+    document.getElementById('aiSizeDisplay').innerText = "—";
+  });
+</script>
+</body>
+</html>
